@@ -162,6 +162,10 @@ export class Game {
     if (prev) step.removed.push(prev);
     step.placed.push({ x, y });
     if (isMachine(kind) && this.copiedRecipe) this.sim.setRecipe(b.id, this.copiedRecipe);
+    else if (isMachine(kind) && !localStorage.getItem("spireworks.hintRecipe")) {
+      localStorage.setItem("spireworks.hintRecipe", "1");
+      this.onToast("Right-click to stop building, then click the machine to pick its recipe. Tip: C copies a machine with its recipe.", "info");
+    }
     return true;
   }
 

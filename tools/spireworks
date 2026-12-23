@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Start Spireworks locally: build if needed, serve dist/ on localhost, open the browser.
+# Usage: spireworks [--rebuild]
+set -euo pipefail
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PORT=4517
+cd "$DIR"
+if [[ "${1:-}" == "--rebuild" || ! -f dist/index.html || -n "$(find src index.html -newer dist/index.html -print -quit)" ]]; then
+  [[ -d node_modules ]] || npm ci --silent
+  npx vite build --logLevel error
+fi
+if ! curl -fs "http://localhost:$PORT/" >/dev/null 2>&1; then
+  (cd dist && nohup python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1 &)
+  for _ in $(seq 20); do curl -fs "http://localhost:$PORT/" >/dev/null 2>&1 && break; sleep 0.2; done
+fi
+xdg-open "http://localhost:$PORT/" >/dev/null 2>&1 &

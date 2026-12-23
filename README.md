@@ -6,7 +6,8 @@ manufacturers, and deliver to the Spire. Finish the last contract to light the S
 **Your score is the in-game time it took.** Nothing can fail and nothing runs out, and you
 can pause and build while paused, so it's all about how well you plan.
 
-**Play:** https://mostodont01.github.io/spireworks/ (or run it locally, see below)
+**Play:** https://mostodont01.github.io/spireworks/ · locally: `tools/spireworks` (builds, serves on
+localhost:4517 and opens the browser; also in the app menu as *Spireworks*). Progress saves in the browser.
 
 ## Controls
 | | |
@@ -30,6 +31,8 @@ can pause and build while paused, so it's all about how well you plan.
 - Contract items count toward the contract; everything else is stored in the Spire and pays for
   advanced buildings.
 - Contract 1 unlocks the foundry and assembler, contract 3 the manufacturer.
+- Every seed also has an island trait: Calm Plains, Highlands, Rich Veins, Scattered Ore or Deep Deposits.
+- Time stops while a menu is open. Graphics can be set to Low in the menu (automatic without a GPU).
 
 ## Develop
 ```bash
