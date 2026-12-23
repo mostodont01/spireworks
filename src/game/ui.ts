@@ -1,6 +1,7 @@
 import { BUILDINGS, ITEMS, ITEM_IDS, ItemId, MINER_RATE, PLACEABLE, RECIPES, RECIPE_BY_ID, Recipe, TICK, isMachine } from "../sim/data";
 import { Terrain } from "../sim/world";
 import { Game, SPEEDS } from "./game";
+import { Minimap } from "./minimap";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const hex = (c: number) => "#" + c.toString(16).padStart(6, "0");
@@ -21,7 +22,9 @@ const perMin = (r: Recipe, n: number) => (n * 60) / r.time;
 
 export class UI {
   private last = 0;
+  private minimap: Minimap;
   constructor(private g: Game) {
+    this.minimap = new Minimap(g, document.querySelector("#minimap canvas") as HTMLCanvasElement);
     this.buildBar();
     this.bindButtons();
     g.onToast = (m, k) => this.toast(m, k);
@@ -66,6 +69,7 @@ export class UI {
     this.tooltip();
     if (now - this.last < 0.2) return;
     this.last = now;
+    this.minimap.draw();
     this.refresh(false);
   }
 
@@ -175,7 +179,7 @@ export class UI {
       recipes = `<div class="ph">Recipe</div><div class="recipes">` + RECIPES.filter((r) => r.machine === b.kind).map((r) =>
         `<button class="rc ${b.recipe === r.id ? "on" : ""}" data-r="${r.id}">
           <span class="ro">${iname(r.output[0])} <em>${fmtN(perMin(r, r.output[1]))}/min</em></span>
-          <span class="ri">${r.inputs.map(([it, n]) => `${chip(it)}${fmtN(perMin(r, n))}`).join(" + ")}</span></button>`).join("") + `</div>`;
+          <span class="ri">← ${r.inputs.map(([it, n]) => `${fmtN(perMin(r, n))} ${ITEMS[it].name}`).join(" + ")}</span></button>`).join("") + `</div>`;
     }
     el.innerHTML = `<div class="ih"><b>${d.name}</b><button class="x" id="info-close">✕</button></div>
       <div class="muted small">${d.help}</div>
@@ -295,7 +299,7 @@ export class UI {
     const tiers = [0, 1, 2, 3, 4, 5];
     const list = tiers.map((t) => `<div class="tier"><span>Tier ${t}</span>${ITEM_IDS.filter((i) => ITEMS[i].tier === t)
       .map((i) => `<button class="ci ${i === focus ? "on" : ""}" data-i="${i}">${iname(i)}</button>`).join("")}</div>`).join("");
-    this.openModal(`<h2>Codex</h2><div class="codex"><div class="clist">${list}</div><div class="cdetail" id="cdetail"></div></div>`, "codex");
+    this.openModal(`<h2>Codex</h2><div class="codex"><div class="clist">${list}</div><div class="cdetail" id="cdetail"></div></div>`, "codexcard");
     const show = (it: ItemId, r: number) => {
       focus = it;
       document.querySelectorAll(".ci").forEach((b) => b.classList.toggle("on", (b as HTMLElement).dataset.i === it));

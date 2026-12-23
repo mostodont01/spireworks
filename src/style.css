@@ -48,7 +48,7 @@ kbd { font: 11px ui-monospace, monospace; color: var(--muted); border: 1px solid
 .tbtns { display: flex; gap: 4px; }
 .tbtns button { flex: 1; padding: 4px 2px; font-size: 12px; }
 
-#stock { position: absolute; top: 205px; left: 12px; width: 236px; max-height: calc(100vh - 330px); overflow: auto; }
+#stock { position: absolute; top: 205px; left: 12px; width: 236px; max-height: calc(100vh - 420px); overflow: auto; }
 .ph { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 6px 0 5px; }
 #stock .ph { margin-top: 0; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; gap: 8px; }
@@ -77,7 +77,7 @@ button.wide { width: 100%; }
 .ih { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 4px; }
 button.x { background: none; border: none; color: var(--muted); padding: 2px 6px; font-size: 14px; }
 .recipes { display: flex; flex-direction: column; gap: 4px; }
-.rc { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 5px 8px; }
+.rc { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0; padding: 4px 8px; line-height: 1.35; }
 .rc em { font-style: normal; color: var(--muted); font-size: 11px; }
 .ri { font-size: 11px; color: var(--muted); }
 .btns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
@@ -118,7 +118,7 @@ input[type=number] { flex: 0 0 90px; }
 .scores { width: 100%; border-collapse: collapse; }
 .scores td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
 .scores a { color: var(--text); }
-.card.codex { width: min(900px, 96vw); }
+.card.codexcard { width: min(900px, 96vw); }
 .codex { display: grid; grid-template-columns: 250px 1fr; gap: 18px; }
 .clist { display: flex; flex-direction: column; gap: 8px; }
 .tier { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -134,3 +134,7 @@ body.modal-open #tip { display: none; }
 
 .iname { white-space: nowrap; }
 #clock.paused { color: var(--muted); }
+
+#minimap { position: absolute; left: 12px; bottom: 12px; width: 184px; height: 184px; padding: 6px; }
+#minimap canvas { width: 172px; height: 172px; display: block; border-radius: 6px; cursor: crosshair; image-rendering: pixelated; }
+@media (max-width: 1250px) { #minimap { display: none; } }
