@@ -15,7 +15,7 @@ test("loads, builds with the mouse, runs and switches seeds", async ({ page }) =
   // Lay a belt by dragging across the middle of the screen.
   await page.keyboard.press("1");
   await expect(page.locator("#buildbar [data-kind=belt]")).toHaveClass(/on/);
-  const box = (await page.locator("canvas").boundingBox())!;
+  const box = (await page.locator("#c").boundingBox())!;
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   // Look at a patch of land away from the Spire first.
   await page.evaluate(() => {
@@ -46,9 +46,8 @@ test("loads, builds with the mouse, runs and switches seeds", async ({ page }) =
   // Time: starts paused, Space runs it.
   const t0 = await page.evaluate(() => (window as unknown as W).spireworks.game.sim.tick);
   await page.keyboard.press(" ");
-  await page.waitForTimeout(600);
-  const t1 = await page.evaluate(() => (window as unknown as W).spireworks.game.sim.tick);
-  expect(t1).toBeGreaterThan(t0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as W).spireworks.game.sim.tick), { timeout: 20000 })
+    .toBeGreaterThan(t0);
 
   // Codex opens and shows the calculator.
   await page.keyboard.press("t");

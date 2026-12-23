@@ -11,7 +11,7 @@ jobs:
       - run: npm test
       - run: npm run sim -- check 500
       - run: npm run build
-      - run: npx playwright install --with-deps firefox
+      - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

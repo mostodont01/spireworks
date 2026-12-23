@@ -260,8 +260,12 @@ export class UI {
       ${bests.length ? `<table class="scores">${bests.slice(0, 12).map(([s, b]) =>
         `<tr><td><a href="#" data-seed="${s.replace(/"/g, "&quot;")}">${s.replace(/</g, "&lt;")}</a></td><td>${fmtTime(b.ticks * TICK)}</td><td class="muted">${b.date}</td></tr>`).join("")}</table>`
         : `<p class="muted">No finished islands yet.</p>`}
+      <div class="ph">Graphics</div>
+      <div class="btns"><button id="gfx-high" class="${g.r.low ? "" : "on"}">High</button><button id="gfx-low" class="${g.r.low ? "on" : ""}">Low (faster)</button></div>
       <p class="muted small">Current: <b>${g.sim.seed.replace(/</g, "&lt;")}</b> (${g.sim.world.trait.name}) · contract ${Math.min(g.sim.contract + 1, 5)}/5 · ${fmtTime(g.sim.time)} · saved automatically.</p>`, "menu");
     const start = (s: string) => { g.newGame(s); this.closeModal(); this.refresh(true); this.toast(`New island: ${s.replace(/</g, "&lt;") || Game.dailySeed()}`, "info"); };
+    $("#gfx-high").addEventListener("click", () => { g.save(); g.r.setLow(false); });
+    $("#gfx-low").addEventListener("click", () => { g.save(); g.r.setLow(true); });
     $("#seed-go").addEventListener("click", () => start(($("#seed-in") as HTMLInputElement).value));
     $("#seed-in").addEventListener("keydown", (e) => { if (e.key === "Enter") start(($("#seed-in") as HTMLInputElement).value); });
     $("#seed-daily").addEventListener("click", () => start(Game.dailySeed()));

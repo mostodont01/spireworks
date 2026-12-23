@@ -48,10 +48,15 @@ export class Renderer {
   private spireLight: THREE.PointLight;
   private beam: THREE.Mesh;
 
+  low = false;
+  private frameNo = 0;
+
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
+    const pref = localStorage.getItem("spireworks.gfx");
+    this.low = pref ? pref === "low" : Renderer.isSoftware(this.renderer);
+    this.renderer.setPixelRatio(this.low ? 1 : Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = !this.low;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
@@ -98,6 +103,19 @@ export class Renderer {
       new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
     this.beam.visible = false;
     this.scene.add(this.beam);
+  }
+
+  /** Software renderers (no GPU) get the low graphics preset by default. */
+  static isSoftware(r: THREE.WebGLRenderer): boolean {
+    const gl = r.getContext();
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    return /swiftshader|llvmpipe|software|softpipe/i.test(name);
+  }
+
+  setLow(low: boolean) {
+    localStorage.setItem("spireworks.gfx", low ? "low" : "high");
+    location.reload();
   }
 
   /** World position of a tile's centre, on top of the ground. */
@@ -372,7 +390,8 @@ export class Renderer {
       if (sim.done) (this.beam.material as THREE.MeshBasicMaterial).opacity = 0.25 + Math.sin(t * 2) * 0.08;
     }
 
-    // Sea waves.
+    // Sea waves (every frame on high, every 6th on low).
+    if (this.low && this.frameNo++ % 6) return;
     const pos = this.sea.geometry.attributes.position as THREE.BufferAttribute;
     const arr = pos.array as Float32Array, base = this.seaBase;
     for (let i = 0; i < arr.length; i += 3) {

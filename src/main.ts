@@ -2,7 +2,15 @@ import { Game } from "./game/game";
 import { UI } from "./game/ui";
 
 const canvas = document.getElementById("c") as HTMLCanvasElement;
-const game = new Game(canvas);
+let game: Game;
+try {
+  game = new Game(canvas);
+} catch (e) {
+  document.body.innerHTML = `<div style="font:16px system-ui;color:#222;padding:40px;max-width:560px">
+    <h2>Spireworks needs WebGL</h2><p>Your browser could not start 3D graphics (${String((e as Error).message ?? e)}).
+    Try another browser, or turn on hardware acceleration.</p></div>`;
+  throw e;
+}
 const ui = new UI(game);
 
 const resize = () => game.r.resize(window.innerWidth, window.innerHeight);

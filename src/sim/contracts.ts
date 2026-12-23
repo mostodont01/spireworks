@@ -10,10 +10,10 @@ const TITLES = ["Foundations", "Machinery", "Precision", "Power", "Light the Spi
 
 const POOLS: [ItemId, number][][] = [
   [["iron_plate", 60], ["iron_rod", 50], ["wire", 100], ["concrete", 30], ["screw", 200], ["glass", 30], ["copper_ingot", 60]],
-  [["reinforced_plate", 15], ["rotor", 15], ["steel_beam", 30], ["cable", 60], ["copper_sheet", 40]],
-  [["circuit", 20], ["stator", 15], ["frame", 8]],
-  [["motor", 8], ["computer", 4]],
-  [["spire_core", 8]],
+  [["reinforced_plate", 25], ["rotor", 25], ["steel_beam", 50], ["cable", 100], ["copper_sheet", 60]],
+  [["circuit", 40], ["stator", 30], ["frame", 15]],
+  [["motor", 16], ["computer", 8]],
+  [["spire_core", 20]],
 ];
 const PICK = [3, 2, 2, 2, 1];
 
