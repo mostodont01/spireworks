@@ -83,7 +83,7 @@ export function generateWorld(seed: string, size = 72): World {
       else if (e > 0.6 && h > 0.1) t = Terrain.Rock;
       else t = Terrain.Grass;
       terrain[i] = t;
-      height[i] = t === Terrain.Water ? -0.3 : t === Terrain.Cliff ? 1.0 + (e - 0.7) * 12 : t === Terrain.Rock ? 0.35 + (e - 0.6) * 2 : 0.05 + Math.min(h, 0.4) * 0.4;
+      height[i] = t === Terrain.Water ? -0.3 : t === Terrain.Cliff ? Math.round((1.0 + (e - 0.7) * 12) * 2) / 2 : t === Terrain.Rock ? 0.42 : t === Terrain.Sand ? 0.06 : 0.12;
     }
   }
 
