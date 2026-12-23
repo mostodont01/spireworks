@@ -40,7 +40,22 @@ export interface Deposit {
   tiles: number[];
 }
 
+export interface Trait { name: string; desc: string; cliff: number; rock: number; purity: number; clusters: number; minSize: number; maxSize: number; }
+
+export const TRAITS: Trait[] = [
+  { name: "Calm Plains", desc: "Few mountains, wide open land.", cliff: 0.78, rock: 0.68, purity: 0, clusters: 1, minSize: 3, maxSize: 7 },
+  { name: "Highlands", desc: "Mountain ranges split the island. Bring tunnels.", cliff: 0.63, rock: 0.55, purity: 0.1, clusters: 1, minSize: 3, maxSize: 7 },
+  { name: "Rich Veins", desc: "Purer ore everywhere.", cliff: 0.7, rock: 0.6, purity: 0.4, clusters: 0.8, minSize: 3, maxSize: 6 },
+  { name: "Scattered Ore", desc: "Many small deposits spread far and wide.", cliff: 0.7, rock: 0.6, purity: 0, clusters: 1.6, minSize: 2, maxSize: 4 },
+  { name: "Deep Deposits", desc: "Few, large deposits of mostly impure ore.", cliff: 0.7, rock: 0.6, purity: -0.3, clusters: 0.7, minSize: 6, maxSize: 11 },
+];
+
+export function traitFor(seed: string): Trait {
+  return TRAITS[hashSeed("trait:" + seed) % TRAITS.length];
+}
+
 export interface World {
+  trait: Trait;
   seed: string;
   size: number;
   terrain: Uint8Array;
@@ -57,6 +72,7 @@ const CLUSTERS: Record<string, number> = { iron_ore: 6, copper_ore: 5, coal: 4, 
 
 export function generateWorld(seed: string, size = 72): World {
   const rand = mulberry32(hashSeed(seed));
+  const trait = traitFor(seed);
   const n1 = valueNoise(rand, 64), n2 = valueNoise(rand, 64), n3 = valueNoise(rand, 64), n4 = valueNoise(rand, 64);
   const terrain = new Uint8Array(size * size);
   const height = new Float32Array(size * size);
@@ -79,11 +95,11 @@ export function generateWorld(seed: string, size = 72): World {
       let t: Terrain;
       if (h < 0) t = Terrain.Water;
       else if (h < 0.06) t = Terrain.Sand;
-      else if (e > 0.7 && h > 0.12) t = Terrain.Cliff;
-      else if (e > 0.6 && h > 0.1) t = Terrain.Rock;
+      else if (e > trait.cliff && h > 0.12) t = Terrain.Cliff;
+      else if (e > trait.rock && h > 0.1) t = Terrain.Rock;
       else t = Terrain.Grass;
       terrain[i] = t;
-      height[i] = t === Terrain.Water ? -0.3 : t === Terrain.Cliff ? Math.round((1.0 + (e - 0.7) * 12) * 2) / 2 : t === Terrain.Rock ? 0.42 : t === Terrain.Sand ? 0.06 : 0.12;
+      height[i] = t === Terrain.Water ? -0.3 : t === Terrain.Cliff ? Math.round((1.0 + (e - trait.cliff) * 12) * 2) / 2 : t === Terrain.Rock ? 0.42 : t === Terrain.Sand ? 0.06 : 0.12;
     }
   }
 
@@ -135,7 +151,7 @@ export function generateWorld(seed: string, size = 72): World {
     !(Math.abs((i % size) - scx) <= 3 && Math.abs(((i / size) | 0) - scy) <= 3);
   const centres: [number, number][] = [];
   for (const item of RAW_ITEMS) {
-    const want = CLUSTERS[item];
+    const want = Math.max(1, Math.round(CLUSTERS[item] * trait.clusters));
     for (let k = 0; k < want; k++) {
       // First cluster of each type is guaranteed near the spire.
       for (let attempt = 0; attempt < 1200; attempt++) {
@@ -151,11 +167,11 @@ export function generateWorld(seed: string, size = 72): World {
         if (!free(i) || dist > maxR || dist < 6) continue;
         if (centres.some(([px, py]) => Math.hypot(px - x, py - y) < (attempt > 900 ? 3 : 5))) continue;
         // Purity: farther away tends to be richer.
-        const r = rand() + dist / 40;
+        const r = rand() + dist / 40 + trait.purity;
         const pur = r < 0.6 ? 0 : r < 1.15 ? 1 : 2;
         const tiles: number[] = [i];
         ore[i] = item; purity[i] = pur;
-        const target = 3 + Math.floor(rand() * 5);
+        const target = trait.minSize + Math.floor(rand() * (trait.maxSize - trait.minSize + 1));
         for (let g = 0; g < 40 && tiles.length < target; g++) {
           const from = tiles[Math.floor(rand() * tiles.length)];
           const dir = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(rand() * 4)];
@@ -170,5 +186,5 @@ export function generateWorld(seed: string, size = 72): World {
       }
     }
   }
-  return { seed, size, terrain, height, ore, purity, deposits, spire };
+  return { trait, seed, size, terrain, height, ore, purity, deposits, spire };
 }

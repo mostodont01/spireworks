@@ -234,3 +234,26 @@ describe("simulation", () => {
     expect(b.tick).toBe(a.tick);
   });
 });
+
+describe("performance", () => {
+  it("steps a 4000-building factory fast enough for 16x speed", () => {
+    const sim = flatSim("perf");
+    const n = sim.world.size;
+    // Rows of belt loops with miners feeding them; rows away from the spire.
+    let placed = 0;
+    for (let y = 1; y < n - 1 && placed < 4000; y++) {
+      if (Math.abs(y - sim.world.spire.y) < 5) continue;
+      for (let x = 1; x < n - 1 && placed < 4000; x++) {
+        if (x % 12 === 1) { ore(sim, x, y, "iron_ore", 2); sim.place("miner", x, y, E); }
+        else sim.place("belt", x, y, E);
+        placed++;
+      }
+    }
+    expect(sim.buildings.size).toBeGreaterThan(3500);
+    sim.step(200); // warm up
+    const t0 = performance.now();
+    sim.step(320); // one real second at 16x
+    const ms = performance.now() - t0;
+    expect(ms).toBeLessThan(400);
+  });
+});

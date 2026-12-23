@@ -76,6 +76,7 @@ export class UI {
   refresh(full: boolean) {
     const g = this.g, sim = g.sim;
     $("#seed").textContent = sim.seed;
+    $("#trait").innerHTML = `<b>${sim.world.trait.name}</b> · ${sim.world.trait.desc}`;
     $("#clock").textContent = fmtTime(sim.finishedAt ?? sim.time);
     $("#clock").classList.toggle("done", sim.done);
     $("#clock").classList.toggle("paused", g.speed === 0 && !sim.done);
@@ -259,7 +260,7 @@ export class UI {
       ${bests.length ? `<table class="scores">${bests.slice(0, 12).map(([s, b]) =>
         `<tr><td><a href="#" data-seed="${s.replace(/"/g, "&quot;")}">${s.replace(/</g, "&lt;")}</a></td><td>${fmtTime(b.ticks * TICK)}</td><td class="muted">${b.date}</td></tr>`).join("")}</table>`
         : `<p class="muted">No finished islands yet.</p>`}
-      <p class="muted small">Current: <b>${g.sim.seed.replace(/</g, "&lt;")}</b> · contract ${Math.min(g.sim.contract + 1, 5)}/5 · ${fmtTime(g.sim.time)} · saved automatically.</p>`, "menu");
+      <p class="muted small">Current: <b>${g.sim.seed.replace(/</g, "&lt;")}</b> (${g.sim.world.trait.name}) · contract ${Math.min(g.sim.contract + 1, 5)}/5 · ${fmtTime(g.sim.time)} · saved automatically.</p>`, "menu");
     const start = (s: string) => { g.newGame(s); this.closeModal(); this.refresh(true); this.toast(`New island: ${s.replace(/</g, "&lt;") || Game.dailySeed()}`, "info"); };
     $("#seed-go").addEventListener("click", () => start(($("#seed-in") as HTMLInputElement).value));
     $("#seed-in").addEventListener("keydown", (e) => { if (e.key === "Enter") start(($("#seed-in") as HTMLInputElement).value); });

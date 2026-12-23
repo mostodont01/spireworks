@@ -43,12 +43,14 @@ kbd { font: 11px ui-monospace, monospace; color: var(--muted); border: 1px solid
 #clock.done { color: var(--gold); }
 #speeds { display: flex; gap: 3px; margin-bottom: 8px; }
 #speeds button { flex: 1; padding: 3px 0; font-size: 12px; }
+.traitline { font-size: 11px; color: var(--muted); margin: -4px 0 8px; line-height: 1.35; }
+.traitline b { color: #c8d7ff; font-weight: 600; }
 .seedline { margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #seed { font-weight: 600; }
 .tbtns { display: flex; gap: 4px; }
 .tbtns button { flex: 1; padding: 4px 2px; font-size: 12px; }
 
-#stock { position: absolute; top: 205px; left: 12px; width: 236px; max-height: calc(100vh - 420px); overflow: auto; }
+#stock { position: absolute; top: 232px; left: 12px; width: 236px; max-height: calc(100vh - 420px); overflow: auto; }
 .ph { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 6px 0 5px; }
 #stock .ph { margin-top: 0; }
 .row { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; gap: 8px; }

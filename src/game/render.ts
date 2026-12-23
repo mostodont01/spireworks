@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BUILDINGS, BuildingKind, ITEMS, ItemId, RECIPE_BY_ID, isMachine } from "../sim/data";
 import { Building, DX, DY, STEPS, Sim, Status, isConveyor } from "../sim/sim";
 import { Terrain, mulberry32, hashSeed } from "../sim/world";
-import { ModelParts, beltTexture, buildModel, mat } from "./models";
+import { ModelParts, beltTexture, buildModel, mat, splitModel } from "./models";
 
 const TERRAIN_COLORS: Record<Terrain, number> = {
   [Terrain.Water]: 0xc9b98a, [Terrain.Sand]: 0xe3d39b, [Terrain.Grass]: 0x7fb069,
@@ -32,6 +32,8 @@ export class Renderer {
   private beltTex: THREE.Texture;
   private items: THREE.InstancedMesh;
   private views = new Map<number, View>();
+  private statics = new Map<BuildingKind, THREE.InstancedMesh>();
+  private staticMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0.12 });
   private worldGroup = new THREE.Group();
   private builtVersion = -1;
   private sun: THREE.DirectionalLight;
@@ -221,7 +223,7 @@ export class Renderer {
       let v = this.views.get(b.id);
       if (!v || v.b !== b) {
         if (v) this.worldGroup.remove(v.obj);
-        const { group, parts } = buildModel(b.kind);
+        const { group, parts } = splitModel(b.kind);
         v = { obj: group, parts, b };
         this.views.set(b.id, v);
         this.worldGroup.add(group);
@@ -238,6 +240,27 @@ export class Renderer {
       }
     }
     for (const [id, v] of this.views) if (!seen.has(id)) { this.worldGroup.remove(v.obj); this.views.delete(id); }
+
+    // Static parts of every building, one instanced mesh per kind.
+    const byKind = new Map<BuildingKind, View[]>();
+    for (const v of this.views.values()) { const l = byKind.get(v.b.kind) ?? []; l.push(v); byKind.set(v.b.kind, l); }
+    for (const [kind, mesh] of this.statics) if (!byKind.has(kind)) mesh.count = 0;
+    for (const [kind, list] of byKind) {
+      let mesh = this.statics.get(kind);
+      if (!mesh || mesh.instanceMatrix.count < list.length) {
+        const geo = splitModel(kind).staticGeo;
+        if (!geo) continue;
+        if (mesh) this.scene.remove(mesh);
+        mesh = new THREE.InstancedMesh(geo, this.staticMat, Math.max(64, list.length * 2));
+        mesh.castShadow = mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        this.statics.set(kind, mesh);
+        this.scene.add(mesh);
+      }
+      list.forEach((v, i) => { v.obj.updateMatrix(); mesh!.setMatrixAt(i, v.obj.matrix); });
+      mesh.count = list.length;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
 
     // Belts as one instanced mesh.
     let k = 0;

@@ -1,5 +1,6 @@
 // Low-poly building models, built from primitives. Every model faces +X (dir 0).
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BuildingKind } from "../sim/data";
 
 const matCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -64,6 +65,38 @@ function icon(g: THREE.Group, parts: ModelParts, y: number) {
   ic.visible = false;
   g.add(ic);
   parts.icon = ic;
+}
+
+const staticGeo = new Map<BuildingKind, THREE.BufferGeometry | null>();
+
+/**
+ * The model split in two: one merged, vertex-coloured geometry of all parts that never move
+ * (shared by every building of this kind, drawn instanced) and a group with only the moving parts.
+ */
+export function splitModel(kind: BuildingKind): { group: THREE.Group; parts: ModelParts; staticGeo: THREE.BufferGeometry | null } {
+  const { group, parts } = buildModel(kind);
+  const dynamic = new Set<THREE.Object3D>([parts.spin, parts.bob, parts.glow, parts.lamp, parts.icon].filter(Boolean) as THREE.Object3D[]);
+  const statics = group.children.filter((c) => !dynamic.has(c) && (c as THREE.Mesh).isMesh) as THREE.Mesh[];
+  if (!staticGeo.has(kind)) {
+    const geos = statics.map((m) => {
+      let g = m.geometry.clone();
+      if (g.index) g = g.toNonIndexed();
+      g.deleteAttribute("uv");
+      m.updateMatrix();
+      g.applyMatrix4(m.matrix);
+      const mm = m.material as THREE.MeshStandardMaterial;
+      const c = mm.color.clone();
+      if (mm.emissiveIntensity > 0) c.add(mm.emissive.clone().multiplyScalar(0.6));
+      const n = g.attributes.position.count;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      return g;
+    });
+    staticGeo.set(kind, geos.length ? mergeGeometries(geos) : null);
+  }
+  for (const m of statics) group.remove(m);
+  return { group, parts, staticGeo: staticGeo.get(kind)! };
 }
 
 export function buildModel(kind: BuildingKind): { group: THREE.Group; parts: ModelParts } {

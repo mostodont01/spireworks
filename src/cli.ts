@@ -22,7 +22,7 @@ function map(seed: string) {
     lines.push(s);
   }
   console.log(lines.join("\n"));
-  console.log(`\nseed "${seed}": ${w.deposits.length} deposits; lowercase = impure/normal, UPPER = pure`);
+  console.log(`\nseed "${seed}" (${w.trait.name}): ${w.deposits.length} deposits; lowercase = impure/normal, UPPER = pure`);
 }
 
 function contracts(seed: string) {
