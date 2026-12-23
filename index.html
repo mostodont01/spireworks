@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spireworks</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 L22 14 L19 14 L21 30 L11 30 L13 14 L10 14 Z' fill='%23ffd84a'/></svg>">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div id="topleft" class="panel">
+      <div class="brand"><span class="logo">✦</span> Spireworks</div>
+      <div class="clockrow"><span id="clock">0:00:00</span><span id="best" class="muted"></span></div>
+      <div id="speeds"></div>
+      <div class="seedline"><span class="muted">island</span> <span id="seed"></span></div>
+      <div class="tbtns"><button id="btn-menu">Menu <kbd>M</kbd></button><button id="btn-codex">Codex <kbd>T</kbd></button><button id="btn-help">Help <kbd>H</kbd></button></div>
+    </div>
+    <div id="stock" class="panel"></div>
+    <div id="right">
+      <div id="contract" class="panel"></div>
+      <div id="upcoming"></div>
+      <div id="info" class="panel hidden"></div>
+    </div>
+    <div id="bottom">
+      <div id="hint"></div>
+      <div id="buildbar"></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="tip" class="hidden"></div>
+  </div>
+  <div id="modal" class="hidden"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
