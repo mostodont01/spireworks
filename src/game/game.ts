@@ -4,6 +4,7 @@ import { BUILDINGS, BuildingKind, PLACEABLE, TICK, TUNNEL_RANGE, isMachine } fro
 import { DX, DY, SaveData, Sim } from "../sim/sim";
 import { CameraCtl } from "./camera";
 import { Renderer } from "./render";
+import { sfx } from "./sound";
 
 export type Tool = { type: "select" } | { type: "build"; kind: BuildingKind } | { type: "demolish" };
 
@@ -65,9 +66,11 @@ export class Game {
       const c = sim.contracts[i];
       if (sim.done) {
         this.recordBest();
+        sfx.finish();
         this.onToast("The Spire is lit!", "good");
         this.onFinish();
       } else {
+        sfx.contract();
         const unlocked = PLACEABLE.filter((k) => BUILDINGS[k].unlockedAt === i + 1).map((k) => BUILDINGS[k].name);
         this.onToast(`Contract done: ${c.title}${unlocked.length ? ` · Unlocked ${unlocked.join(", ")}` : ""}`, "good");
       }
@@ -163,6 +166,7 @@ export class Game {
   }
 
   private commitStep(step: UndoStep) {
+    if (step.placed.length) sfx.place(); else if (step.removed.length) sfx.remove();
     if (step.placed.length || step.removed.length) { this.undo.push(step); if (this.undo.length > 100) this.undo.shift(); }
   }
 

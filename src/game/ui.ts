@@ -2,6 +2,7 @@ import { BUILDINGS, ITEMS, ITEM_IDS, ItemId, MINER_RATE, PLACEABLE, RECIPES, REC
 import { Terrain } from "../sim/world";
 import { Game, SPEEDS } from "./game";
 import { Minimap } from "./minimap";
+import { isMuted, setMuted, sfx } from "./sound";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const hex = (c: number) => "#" + c.toString(16).padStart(6, "0");
@@ -77,7 +78,7 @@ export class UI {
     const g = this.g, sim = g.sim;
     $("#seed").textContent = sim.seed;
     $("#trait").innerHTML = `<b>${sim.world.trait.name}</b> · ${sim.world.trait.desc}`;
-    $("#clock").textContent = fmtTime(sim.finishedAt ?? sim.time);
+    $("#clock").textContent = fmtTime(sim.finishedAt !== null ? sim.finishedAt * TICK : sim.time);
     $("#clock").classList.toggle("done", sim.done);
     $("#clock").classList.toggle("paused", g.speed === 0 && !sim.done);
     $("#speeds").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === g.speedIdx));
@@ -222,6 +223,7 @@ export class UI {
   }
 
   toast(msg: string, kind: "good" | "info" | "bad" = "info") {
+    if (kind === "bad") sfx.error();
     const t = document.createElement("div");
     t.className = "toast " + kind;
     t.innerHTML = msg;
@@ -260,10 +262,14 @@ export class UI {
       ${bests.length ? `<table class="scores">${bests.slice(0, 12).map(([s, b]) =>
         `<tr><td><a href="#" data-seed="${s.replace(/"/g, "&quot;")}">${s.replace(/</g, "&lt;")}</a></td><td>${fmtTime(b.ticks * TICK)}</td><td class="muted">${b.date}</td></tr>`).join("")}</table>`
         : `<p class="muted">No finished islands yet.</p>`}
+      <div class="ph">Sound</div>
+      <div class="btns"><button id="snd-on" class="${isMuted() ? "" : "on"}">On</button><button id="snd-off" class="${isMuted() ? "on" : ""}">Off</button></div>
       <div class="ph">Graphics</div>
       <div class="btns"><button id="gfx-high" class="${g.r.low ? "" : "on"}">High</button><button id="gfx-low" class="${g.r.low ? "on" : ""}">Low (faster)</button></div>
       <p class="muted small">Current: <b>${g.sim.seed.replace(/</g, "&lt;")}</b> (${g.sim.world.trait.name}) · contract ${Math.min(g.sim.contract + 1, 5)}/5 · ${fmtTime(g.sim.time)} · saved automatically.</p>`, "menu");
     const start = (s: string) => { g.newGame(s); this.closeModal(); this.refresh(true); this.toast(`New island: ${s.replace(/</g, "&lt;") || Game.dailySeed()}`, "info"); };
+    $("#snd-on").addEventListener("click", () => { setMuted(false); sfx.click(); this.showMenu(); });
+    $("#snd-off").addEventListener("click", () => { setMuted(true); this.showMenu(); });
     $("#gfx-high").addEventListener("click", () => { g.save(); g.r.setLow(false); });
     $("#gfx-low").addEventListener("click", () => { g.save(); g.r.setLow(true); });
     $("#seed-go").addEventListener("click", () => start(($("#seed-in") as HTMLInputElement).value));
